@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlashGuard – Live Server Monitoring Dashboard</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="/dashboard">
+        <div class="brand-mark">FG</div>
+        <div>
+          <span class="brand-title">FlashGuard Live Monitor</span>
+          <span class="brand-sub">Phase 1 · Traffic Surge, Overload Simulation &amp; Telemetry</span>
+        </div>
+      </a>
+
+      <div class="nav-links">
+        <div id="dashStatusPill" class="status-pill status-NORMAL">
+          <span class="status-dot"></span>
+          <span id="dashStatusText">NORMAL</span>
+        </div>
+        <a class="btn btn-outline" href="/">Open Storefront</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="dashboard-toolbar">
+      <div>
+        <h1 style="margin:0; font-size:24px;">Server Telemetry &amp; Overload Control</h1>
+        <span style="font-size:13px; color:var(--text-muted);" id="lastUpdatedLabel">
+          Auto-refreshing every 1 second · Health and admin endpoints remain online during HTTP 503 overload
+        </span>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="manualResetBtn" class="btn btn-success" type="button">Manual Server Reset</button>
+        <button id="resetStockBtn" class="btn btn-outline" type="button">Reset Stock</button>
+        <button id="exportCsvBtn" class="btn btn-primary" type="button">Export Dataset (CSV)</button>
+        <button id="clearDataBtn" class="btn btn-danger" type="button">Clear Experiment Data</button>
+      </div>
+    </div>
+
+    <!-- Live KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Server Status</div>
+        <div class="kpi-value" id="kpiStatus" style="font-size:20px;">NORMAL</div>
+        <div class="kpi-sub" id="kpiOverloadEvents">Overload events: 0</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Total Incoming Requests</div>
+        <div class="kpi-value" id="kpiTotalRequests">0</div>
+        <div class="kpi-sub" id="kpiStoredLogs">Logged in SQLite: 0</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Requests / Second</div>
+        <div class="kpi-value" id="kpiRps">0</div>
+        <div class="kpi-sub">Instant 1s arrival rate</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Successful Requests</div>
+        <div class="kpi-value" id="kpiSuccess" style="color:#6ee7b7;">0</div>
+        <div class="kpi-sub">HTTP 2xx / 3xx responses</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Rejected Requests</div>
+        <div class="kpi-value" id="kpiRejected" style="color:#fcd34d;">0</div>
+        <div class="kpi-sub">All 4xx / 5xx responses</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">HTTP 503 Responses</div>
+        <div class="kpi-value" id="kpi503" style="color:#fca5a5;">0</div>
+        <div class="kpi-sub">Simulated overload rejections</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Response Time</div>
+        <div class="kpi-value" id="kpiAvgLatency">0.0 ms</div>
+        <div class="kpi-sub">Mean API handler latency</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Window vs Threshold</div>
+        <div class="kpi-value" id="kpiWindowThreshold">0 / 50</div>
+        <div class="progress-track">
+          <div id="kpiWindowBar" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Remaining Recovery Time</div>
+        <div class="kpi-value" id="kpiRecovery">0.0 s</div>
+        <div class="kpi-sub" id="kpiRecoveryConfig">Configured recovery: 20s</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">CPU Usage (psutil)</div>
+        <div class="kpi-value" id="kpiCpu">0.0%</div>
+        <div class="kpi-sub">Host processor utilization</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">RAM Usage (psutil)</div>
+        <div class="kpi-value" id="kpiRam">0.0%</div>
+        <div class="kpi-sub" id="kpiRamDetail">0.0 / 0.0 GB</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Server Uptime</div>
+        <div class="kpi-value" id="kpiUptime">0.0 s</div>
+        <div class="kpi-sub">Process remains alive during 503s</div>
+      </div>
+    </section>
+
+    <!-- Runtime Configuration -->
+    <section class="config-bar">
+      <div class="config-fields">
+        <div class="field-group">
+          <label for="cfgThreshold">Threshold (req)</label>
+          <input id="cfgThreshold" type="number" min="5" max="5000" value="50" />
+        </div>
+        <div class="field-group">
+          <label for="cfgWindow">Time Window (s)</label>
+          <input id="cfgWindow" type="number" min="1" max="300" step="1" value="10" />
+        </div>
+        <div class="field-group">
+          <label for="cfgRecovery">Recovery Period (s)</label>
+          <input id="cfgRecovery" type="number" min="2" max="300" step="1" value="20" />
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span style="font-size:12px; color:var(--text-muted);">Adjust sliding-window overload thresholds live</span>
+        <button id="saveConfigBtn" class="btn btn-outline" type="button">Apply Config</button>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Request Volume &amp; HTTP 503 Rejections</h3>
+          <div class="chart-legend">
+            <span style="color:#60a5fa;">● Window Count</span>
+            <span style="color:#10b981;">● RPS</span>
+            <span style="color:#f87171;">■ HTTP 503</span>
+          </div>
+        </div>
+        <canvas id="trafficChart" class="chart-canvas"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Average Response Time Over Time (ms)</h3>
+          <div class="chart-legend">
+            <span style="color:#a78bfa;">● Avg Latency (ms)</span>
+          </div>
+        </div>
+        <canvas id="latencyChart" class="chart-canvas"></canvas>
+      </div>
+    </section>
+
+    <!-- Live Request Log Table -->
+    <section class="table-card">
+      <div class="chart-header" style="margin-bottom:14px;">
+        <h3>Recent Monitored Requests (ML Baseline Dataset Preview)</h3>
+        <span style="font-size:12px; color:var(--text-muted);">Showing newest 25 requests</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp (UTC)</th>
+            <th>Client ID</th>
+            <th>Method</th>
+            <th>Endpoint</th>
+            <th>Status</th>
+            <th>Latency</th>
+            <th>Client Reqs</th>
+            <th>Window Reqs</th>
+            <th>Scenario</th>
+            <th>Ground Truth</th>
+          </tr>
+        </thead>
+        <tbody id="recentLogsBody">
+          <tr>
+            <td colspan="10" style="color:var(--text-muted); text-align:center; padding:24px;">
+              Waiting for incoming storefront or bot requests...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltMart – FlashGuard E-Commerce Storefront</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="/">
+        <div class="brand-mark">VM</div>
+        <div>
+          <span class="brand-title">VoltMart Electronics</span>
+          <span class="brand-sub">FlashGuard Phase 1 · Baseline Storefront (No ML Detection)</span>
+        </div>
+      </a>
+
+      <div class="nav-links">
+        <div id="serverStatusPill" class="status-pill status-NORMAL" title="Live server status from /health">
+          <span class="status-dot"></span>
+          <span id="serverStatusText">NORMAL</span>
+        </div>
+        <a class="btn btn-outline" href="/dashboard">Live Monitoring Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="overloadBanner" class="overload-banner">
+      <div>
+        <strong>HTTP 503 Overload Simulated:</strong>
+        <span id="overloadBannerMsg">Server threshold exceeded. Checkout and catalog APIs are temporarily unavailable.</span>
+      </div>
+      <a class="btn btn-outline" href="/dashboard">Inspect on Dashboard</a>
+    </div>
+
+    <section class="hero">
+      <div>
+        <span class="hero-kicker">Flash Sale Live · Localhost Experiment</span>
+        <h1>Next-Gen Devices. Real-Time Traffic Stress Testing.</h1>
+        <p>
+          Browse flagship laptops, smartphones, and studio headphones. Every page load,
+          product lookup, and <strong>Buy Now</strong> checkout feeds the FlashGuard sliding-window
+          monitor to demonstrate how automated bot bursts cause HTTP 503 service degradation.
+        </p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a class="btn btn-flash" href="#flash-sale-section">Shop Flash Sale</a>
+          <button id="refreshCatalogBtn" class="btn btn-outline" type="button">Refresh Catalog</button>
+        </div>
+      </div>
+
+      <div class="hero-telemetry">
+        <div class="hero-telemetry-row">
+          <span>Server Health</span>
+          <strong id="heroHealthState">NORMAL</strong>
+        </div>
+        <div class="hero-telemetry-row">
+          <span>Active Window Load</span>
+          <strong id="heroWindowLoad">0 / 50 req</strong>
+        </div>
+        <div class="hero-telemetry-row">
+          <span>Recovery Countdown</span>
+          <strong id="heroRecoveryCountdown">0.0s</strong>
+        </div>
+        <div class="progress-track">
+          <div id="heroLoadBar" class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="flash-sale-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          Flash Sale Deals
+          <span class="flash-pill" id="flashCountdown">Ends in 00:14:59</span>
+        </h2>
+        <span style="font-size:13px; color:var(--text-muted);">
+          High-demand limited stock · Primary bot target endpoint: <code>/api/flash-sale</code>
+        </span>
+      </div>
+      <div id="flashSaleGrid" class="product-grid"></div>
+    </section>
+
+    <section id="catalog-section">
+      <div class="section-header">
+        <h2 class="section-title">All Products</h2>
+        <div class="filter-tabs" id="categoryTabs">
+          <button class="filter-tab active" data-category="all" type="button">All</button>
+          <button class="filter-tab" data-category="Laptops" type="button">Laptops</button>
+          <button class="filter-tab" data-category="Smartphones" type="button">Smartphones</button>
+          <button class="filter-tab" data-category="Headphones" type="button">Headphones</button>
+        </div>
+      </div>
+      <div id="productGrid" class="product-grid"></div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <span>FlashGuard Phase 1 · Controlled Localhost Bot Overload Baseline</span>
+    <span>Target Host: 127.0.0.1 · SQLite Telemetry Enabled</span>
+  </footer>
+
+  <!-- Product Details Modal -->
+  <div id="productModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="flash-pill" id="modalBadge">IN STOCK</span>
+          <h2 id="modalTitle" style="margin:10px 0 4px;">Product Title</h2>
+          <div id="modalTagline" style="font-size:13px; color:var(--text-muted);"></div>
+        </div>
+        <button id="closeModalBtn" class="btn btn-outline" type="button">Close</button>
+      </div>
+      <p id="modalDescription" style="font-size:14px; color:#cbd5e1; line-height:1.55;"></p>
+      <ul id="modalSpecs" class="spec-list"></ul>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <span class="price-now" id="modalPrice">$0</span>
+          <span class="price-was" id="modalOriginalPrice" style="margin-left:8px;"></span>
+          <div id="modalStock" style="font-size:12px; margin-top:4px; color:var(--text-muted);"></div>
+        </div>
+        <button id="modalBuyBtn" class="btn btn-primary" type="button">Buy Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/static/js/store.js"></script>
+</body>
+</html>
